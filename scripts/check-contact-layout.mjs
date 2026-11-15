@@ -21,10 +21,13 @@ try {
  await call('Page.enable');await call('Network.enable');await call('Page.navigate',{url:'http://127.0.0.1:4173/'});
  for(let i=0;i<30;i++){if(await evaluate('!!document.querySelector(".contact-cards")'))break;await new Promise(r=>setTimeout(r,100));}
  const widths = [320,375,500,625,768,1024,1280,1440,1920];
+ for(const language of ['en','es']){
+ await evaluate(`localStorage.setItem('dear-representative.language', '${language}')`);
  for(const theme of ['light','dark'])for(const width of widths){
   await call('Emulation.setDeviceMetricsOverride',{width,height:900,deviceScaleFactor:1,mobile:width===320});await call('Emulation.setEmulatedMedia',{features:[{name:'prefers-color-scheme',value:theme}]});await call('Page.reload'); await new Promise(r=>setTimeout(r,300)); await call('Emulation.setPageScaleFactor',{pageScaleFactor:1});
   const result=await evaluate('(()=>{const t=document.querySelector(".contact-cards");return {overflow:document.documentElement.scrollWidth>document.documentElement.clientWidth,inner:innerWidth,client:document.documentElement.clientWidth,visual:visualViewport.width,trackWidth:t.clientWidth,scrollWidth:t.scrollWidth,cardWidths:[...t.children].map(c=>c.getBoundingClientRect().width),navigation:!!document.querySelector(".card-navigation"),internalOverflow:[...t.children].some(c=>c.scrollWidth>c.clientWidth)}})()');
-  console.log({theme,width,...result});if(result.overflow||result.internalOverflow)throw new Error('Overflow');
+  console.log({language,theme,width,...result});if(result.overflow||result.internalOverflow)throw new Error('Overflow');
+  if(await evaluate('document.documentElement.lang')!==language)throw new Error('Wrong document language');
   const columns = await evaluate('getComputedStyle(document.querySelector(".fields")).gridTemplateColumns.split(" ").length');
   if(columns !== (width <= 680 ? 1 : 2))throw new Error('Form columns do not match available space');
   if(width===1440&&result.scrollWidth>result.trackWidth+1)throw new Error('Desktop should fit three cards');
@@ -37,11 +40,11 @@ try {
   console.log({focusCheck});
   await evaluate('document.querySelector(".contact-cards").focus()');await key('Home','Home',36);
   const rect=await evaluate('(()=>{const s=document.querySelector(".multi-office");s.scrollIntoView();const r=s.getBoundingClientRect();return {x:0,y:r.y+scrollY,width:document.documentElement.clientWidth,height:r.height,scale:1}})()');
-  const shot=await call('Page.captureScreenshot',{format:'png',captureBeyondViewport:true,clip:rect});await writeFile('.tools/recipient-editors-'+theme+'-'+width+'.png',Buffer.from(shot.data,'base64'));
+  const shot=await call('Page.captureScreenshot',{format:'png',captureBeyondViewport:true,clip:rect});await writeFile('.tools/recipient-editors-'+language+'-'+theme+'-'+width+'.png',Buffer.from(shot.data,'base64'));
   if([320,625,1440].includes(width)){
    const page=await evaluate('({x:0,y:0,width:document.documentElement.clientWidth,height:document.documentElement.scrollHeight,scale:1})');
    const full=await call('Page.captureScreenshot',{format:'png',captureBeyondViewport:true,clip:page});
-   await writeFile('.tools/responsive-page-'+theme+'-'+width+'.png',Buffer.from(full.data,'base64'));
+   await writeFile('.tools/responsive-page-'+language+'-'+theme+'-'+width+'.png',Buffer.from(full.data,'base64'));
   }
  }
  // Resize the same mounted application in both directions, retaining edited state.
@@ -74,11 +77,12 @@ try {
    if(!(await evaluate('document.querySelector(".contact-cards").scrollLeft>0')))throw new Error('Next failed after resize');
    await evaluate('document.querySelector(".card-navigation button:first-child").click()');
   }
-  console.log({dynamicResize:width,theme,passed:true});
+  console.log({language,dynamicResize:width,theme,passed:true});
  }
  await evaluate('document.querySelector(".contact-card .contact-details summary").click()');
  const detailResult=await evaluate('({pageOverflow:document.documentElement.scrollWidth>document.documentElement.clientWidth,verticalScroll:document.querySelector(".contact-cards").scrollHeight>document.querySelector(".contact-cards").clientHeight+1})');console.log({expandedDetails:detailResult});if(detailResult.pageOverflow||detailResult.verticalScroll)throw new Error('Expanded details overflow');
  await evaluate('document.querySelector(".office-choices summary").click();document.querySelector(".office-choices button").click()');
  const all=await evaluate('({editors:document.querySelectorAll(".recipient-message textarea").length,overflow:document.documentElement.scrollWidth>document.documentElement.clientWidth})');if(all.editors!==8||all.overflow)throw new Error('All-office layout failed');
+ }
  console.log('External requests:',requests.filter(u=>!u.startsWith('http://127.0.0.1:4173/')));
 }finally{await call('Browser.close');ws.close();}

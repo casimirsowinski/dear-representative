@@ -59,6 +59,7 @@ export interface Legislator {
     id: string;
     name: string;
     salutation: string;
+    localizedSalutations?: Partial<Record<import('../i18n').Language, string>>;
     state: State['code'];
     chamber: Chamber;
     district?: number;
@@ -95,6 +96,7 @@ export interface Campaign {
     title: string;
     details: Record<Chamber, Record<string, string>>;
     templates: Record<Chamber, Record<TemplateId, MessageTemplate>>;
+    localizedTemplates?: Partial<Record<import('../i18n').Language, Record<Chamber, Record<TemplateId, MessageTemplate>>>>;
     subject: string;
     signature: string;
     senderFallbacks: {

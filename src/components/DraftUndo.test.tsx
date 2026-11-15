@@ -37,7 +37,7 @@ it('preserves independent edits and Undo through selection, length changes, remo
 it('resets all selected drafts explicitly with independent Undo, leaving hidden drafts and social alone',()=>{
  render(<App/>);change(`Message for ${bon}`,'Hidden House draft');change('Congressional office','bentz');
  change(`Message for ${ron}`,'  Previous Senate\n ');change('Your social draft','Independent social');change('Message length','detailed');
- const previous=editor(jeff).value;
+ change(`Message for ${jeff}`,'Previous Jeff draft');const previous=editor(jeff).value;
  fireEvent.click(screen.getByRole('button',{name:'Reset all selected messages'}));
  for(const name of ['Cliff Bentz',ron,jeff])expect(editor(name).value).toBe(renderBody(campaign,officials.find(o=>o.name===name)!,oregon,'detailed'));
  undo(ron);expect(editor(ron).value).toBe('  Previous Senate\n ');
@@ -120,17 +120,18 @@ it('preserves Undo across shared personalization changes and does not recreate r
  expect(editor(bon).value).not.toContain('Sincerely,');expect(editor(bon).value).toBe(removed+'\n\nSalem, Oregon');
 });
 
-it('defaults to Short, offers only two lengths, and requires explicit replacement after switching',()=>{
+it('defaults to Short and automatically switches untouched drafts without creating Undo',()=>{
  render(<App/>);
  const length=screen.getByRole<HTMLSelectElement>('combobox',{name:'Message length'});
  expect(length.value).toBe('short');
  expect(within(length).getAllByRole('option').map(o=>o.textContent)).toEqual(['Short','Detailed']);
  expect(screen.queryByRole('option',{name:'Standard'})).toBeNull();
  const original=editor(bon).value;
- change('Message length','detailed');expect(editor(bon).value).toBe(original);
+ change('Message length','detailed');expect(editor(bon).value).not.toBe(original);
  reset(bon);expect(editor(bon).value).toBe(renderBody(campaign,officials.find(o=>o.name===bon)!,oregon,'detailed'));
- expect(editor(ron).value).toBe(renderBody(campaign,officials.find(o=>o.name===ron)!,oregon,'short'));
- change('Message length','short');undo(bon);expect(editor(bon).value).toBe(original);
+ expect(editor(ron).value).toBe(renderBody(campaign,officials.find(o=>o.name===ron)!,oregon,'detailed'));
+ expect(card(bon).queryByRole('button',{name:'Undo letter draft replacement'})).toBeNull();
+ change('Message length','short');expect(editor(bon).value).toBe(original);
  expect(document.querySelector('#contact')?.textContent).not.toContain('Each office has its own editable House or Senate message.');
  for(const name of [bon,ron,jeff]){
   expect(editor(name).value.match(/Dear /g)).toHaveLength(1);

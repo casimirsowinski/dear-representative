@@ -5,6 +5,18 @@ const origin: DraftOrigin = {campaignId:'campaign', officialId:'house-member', c
 const other: DraftOrigin = {...origin, officialId:'senator', chamber:'senate', template:'short', platform:'x'};
 
 describe('draft state', () => {
+  it('tracks manual ownership even after restoring baseline text, and preserves it through language changes and Undo', () => {
+    const initial=createDraft('Original',origin);
+    const edited=draftReducer(draftReducer(initial,{type:'edit',text:'Manual'}),{type:'edit',text:'Original'});
+    const languageAction={type:'language' as const,text:'Traducción',origin:{...origin,language:'es' as const}};
+    expect(draftReducer(edited,languageAction)).toBe(edited);
+    const reset=draftReducer(edited,{type:'replace',text:'Original',origin});
+    expect(reset.edited).toBe(false);
+    const translated=draftReducer(reset,languageAction);
+    expect(translated.baseline).toBe('Traducción');
+    expect(translated.undo).toBe(reset.undo);
+    expect(draftReducer(translated,{type:'undo'})).toEqual(edited);
+  });
   it('restores exact Unicode, whitespace, baseline and origin after replacement', () => {
     const initial = createDraft('Original baseline', origin);
     const edited = draftReducer(initial, {type:'edit', text:'  e\u0301 👨‍👩‍👧‍👦\r\n\n {{leader}}\t'});

@@ -33,7 +33,7 @@ function renderPersonalization(draft: PersonalizedDraft, stateName: string): Per
     const breaks = field === 'city' && name.end > name.start && name.end === range.start ? 1 : 2;
     const existingBreaks = prefix.match(/\n*$/)![0].length;
     const separator = prefix.length ? '\n'.repeat(Math.max(0, breaks - existingBreaks)) : '';
-    const content = field === 'name' ? `Sincerely,\n${range.value}` : `${range.value}, ${stateName}`;
+    const content = field === 'name' ? `${draft.origin.language === 'es' ? 'Atentamente,' : 'Sincerely,'}\n${range.value}` : `${range.value}, ${stateName}`;
     draft = replaceRange(draft, field, range.value ? separator + content : '');
   }
   return draft;
@@ -90,9 +90,9 @@ export function editPersonalizedDraft(draft: PersonalizedDraft, text: string): P
 }
 
 export function replacePersonalizedDraft(draft: PersonalizedDraft, next: PersonalizedDraft): PersonalizedDraft {
-  if (draft.text === next.text) return draft;
-  const {text, baseline, origin, personalization} = draft;
-  return {...next, undo:{text, baseline, origin, personalization}};
+  if (draft.text === next.text && !draft.edited) return draft;
+  const {text, baseline, origin, personalization, edited} = draft;
+  return {...next, undo:{text, baseline, origin, personalization, edited}};
 }
 
 export function actOnPersonalizedDraft(draft: PersonalizedDraft, action: DraftAction): PersonalizedDraft {
