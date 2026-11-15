@@ -91,8 +91,8 @@ it('offers overflow controls and keyboard scrolling without intercepting card co
  Object.defineProperties(track,{clientWidth:{value:240},scrollWidth:{value:900}});
  const scrollBy=vi.fn(),scrollTo=vi.fn();track.scrollBy=scrollBy;track.scrollTo=scrollTo;
  fireEvent(window,new Event('resize'));
- expect(screen.getByRole<HTMLButtonElement>('button',{name:/Previous offices/}).disabled).toBe(true);
- fireEvent.click(screen.getByRole('button',{name:/Next offices/}));expect(scrollBy).toHaveBeenCalled();
+ expect(screen.getByRole<HTMLButtonElement>('button',{name:/Previous office/}).disabled).toBe(true);
+ fireEvent.click(screen.getByRole('button',{name:/Next office/}));expect(scrollBy).toHaveBeenCalled();
  track.focus();expect(document.activeElement).toBe(track);fireEvent.keyDown(track,{key:'ArrowRight'});fireEvent.keyDown(track,{key:'End'});
  expect(scrollTo).toHaveBeenCalledWith({left:900,behavior:'auto'});
  scrollBy.mockClear();fireEvent.keyDown(completed('Ron Wyden'),{key:'ArrowRight'});expect(scrollBy).not.toHaveBeenCalled();

@@ -107,8 +107,8 @@ export default function MultiOfficeContact({officials, state, officialId, campai
     <p className="hint" role="status" aria-live="polite" aria-atomic="true">{openStatus}</p>
     <p className="hint" id="completion-help">“Completed by me” is a manual reminder, not a delivery confirmation. Progress stays in memory until this page is reloaded or closed.</p>
     <div className="card-navigation" role="group" aria-label="Contact card navigation">
-      <button type="button" className="button secondary" disabled={!scroll.previous} onClick={() => move(-1)} aria-controls="contact-cards">← Previous offices</button>
-      <button type="button" className="button secondary" disabled={!scroll.next} onClick={() => move(1)} aria-controls="contact-cards">Next offices →</button>
+      <button type="button" className="button secondary" disabled={!scroll.previous} onClick={() => move(-1)} aria-controls="contact-cards">← Previous office</button>
+      <button type="button" className="button secondary" disabled={!scroll.next} onClick={() => move(1)} aria-controls="contact-cards">Next office →</button>
     </div>
     {recipients.length === 0 && <p className="hint">No offices selected. Choose recipients above to see contact actions.</p>}
     <ul ref={track} id="contact-cards" className="contact-cards" aria-label="Selected offices" tabIndex={0} onKeyDown={e => {

@@ -273,7 +273,9 @@ Start-Process -FilePath "${env:ProgramFiles(x86)}\Microsoft\Edge\Application\mse
 node scripts/check-contact-layout.mjs
 ```
 
-The script checks desktop/tablet/320px layouts in both themes, document overflow against `documentElement.clientWidth`, editor focus scale, 16px control fonts, keyboard scrolling, expanded details, and all-eight-office layout. Screenshots go to ignored `.tools/`; the dedicated browser closes afterward. It does not submit forms or verify physical iOS behavior. In particular, it does not reset any zoom setting saved by a visitor's browser.
+The script checks initial loads at 320, 375, 500, 625, 768, 1024, 1280, 1440, and 1920px in both themes, then resizes the mounted application in both directions. It checks document overflow against `documentElement.clientWidth`, form columns, editor focus scale, 16px control fonts, keyboard/button carousel navigation, retained drafts/selections/completion, expanded details, and all-eight-office layout. Screenshots go to ignored `.tools/`; the dedicated browser closes afterward. It does not submit forms or verify Safari/WebKit or physical iOS behavior. In particular, it does not reset any zoom setting saved by a visitor's browser.
+
+Responsive layout: shared form fields stack at 680px and below. Recipient cards show one card with a next-card preview below 750px, two cards from 750px, and three from 1200px when the contact section widens. The directory fits columns to available space with a 210px target minimum. Horizontal scrolling is intentional inside the recipient carousel only; keep testing live resizing as well as fresh page loads when changing these rules.
 
 ## Campaign research: Sources & Context
 
